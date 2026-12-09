@@ -26,7 +26,24 @@ RECORDS = [{'id': 'FA-WALK',
   'open': True,
   'zone': 'garden',
   'revision': 1,
-  'surveys': [{'schema': 5, 'timestamp': 155, 'width_cm': 180, 'slope_pct': 2}]}]
+  'surveys': [{'schema': 5, 'timestamp': 155, 'width_cm': 180, 'slope_pct': 2}]},
+ {'id': 'FA-GATE-E',
+  'route': 'East Gate Approach',
+  'open': True,
+  'zone': 'garden',
+  'revision': 1,
+  'wheelchairs': 3,
+  'surveys': [{'schema': 1, 'timestamp': 160, 'width_cm': 95, 'slope_pct': 3, 'paved': True},
+              {'schema': 2, 'timestamp': 160, 'width_mm': 850, 'slope_bp': 300, 'firmness': 'firm'}]},
+ {'id': 'FA-GATE-W',
+  'route': 'West Gate Approach',
+  'open': True,
+  'zone': 'garden',
+  'revision': 1,
+  'wheelchairs': 20,
+  'detour_minutes': 30,
+  'surveys': [{'schema': 1, 'timestamp': 160, 'width_cm': 95, 'slope_pct': 3, 'paved': True},
+              {'schema': 2, 'timestamp': 160, 'width_mm': 850, 'slope_bp': 300, 'firmness': 'firm'}]}]
 
 POLICY = {'supported': [1, 2], 'max_age': 90, 'limit': 12, 'edition': 4}
 

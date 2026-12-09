@@ -1,7 +1,15 @@
 from collections import Counter
-from dataclasses import asdict
 
 from .access_records import evidence, integral
+
+
+def dispatch_priority(row):
+    detour = row.get("detour_minutes")
+    sole = not (type(detour) is int and detour >= 0)
+    wheelchairs = row.get("wheelchairs")
+    if type(wheelchairs) is not int or wheelchairs < 0:
+        wheelchairs = 0
+    return sole, wheelchairs
 
 
 def evaluate(query, records, policy, context):
@@ -25,11 +33,20 @@ def evaluate(query, records, policy, context):
             excluded[reason] += 1
             if allow:
                 item = {"id": row["id"], "route": row["route"], "status": "pending_manual_review", "reason": reason}
-                found.append((1, 0, row["id"], item))
+                sole, wheelchairs = dispatch_priority(row)
+                if wheelchairs:
+                    item["wheelchairs"] = wheelchairs
+                if not sole:
+                    item["detour_minutes"] = row["detour_minutes"]
+                # 复测名单按派人优先级排序：无绕行唯一入口优先，受影响轮椅数次之。
+                found.append(((1, 0 if sole else 1, -wheelchairs, row["id"]), item))
         elif not measure.supports(request):
             excluded["floor_or_clearance"] += 1
         else:
-            item = {"id": row["id"], "route": row["route"], "status": "confirmed", "evidence": asdict(measure)}
-            found.append((0, measure.slope_bp, row["id"], item))
-    found.sort(key=lambda item: item[:-1])
-    return {"items": [item[-1] for item in found[:policy["limit"]]], "excluded": dict(excluded), "policy": policy["edition"]}
+            item = {"id": row["id"], "route": row["route"], "status": "confirmed",
+                    "evidence": {"schema": measure.schema, "timestamp": measure.timestamp,
+                                 "width_mm": measure.width_mm, "slope_bp": measure.slope_bp,
+                                 "firmness": measure.firmness}}
+            found.append(((0, measure.slope_bp, row["id"]), item))
+    found.sort(key=lambda entry: entry[0])
+    return {"items": [entry[1] for entry in found[:policy["limit"]]], "excluded": dict(excluded), "policy": policy["edition"]}

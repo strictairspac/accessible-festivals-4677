@@ -43,6 +43,10 @@ def decode(raw):
     return Access(version, observed, width, slope, firmness)
 
 
+def equivalent(left, right):
+    return (left.width_mm, left.slope_bp, left.firmness) == (right.width_mm, right.slope_bp, right.firmness)
+
+
 def evidence(records, now, policy):
     if not isinstance(records, list) or not records:
         return None, "no_survey"
@@ -51,13 +55,15 @@ def evidence(records, now, policy):
         latest = max(ready, key=lambda item: item["timestamp"], default=None)
         if latest is None:
             return None, "no_survey"
-        if any(item != latest and item["timestamp"] == latest["timestamp"] for item in ready):
-            return None, "conflicting_survey"
-        decoded = decode(latest)
-        if decoded is None or decoded.schema not in policy["supported"]:
+        # 同分钟多岗读数先换算到统一量纲再判等：等值不冲突，只有实测不一致才转复测。
+        tied = [decode(item) for item in ready if item["timestamp"] == latest["timestamp"]]
+        if any(item is None or item.schema not in policy["supported"] for item in tied):
             return None, "unknown_schema"
-        if now - decoded.timestamp > policy["max_age"]:
+        first = tied[0]
+        if any(not equivalent(first, item) for item in tied[1:]):
+            return None, "conflicting_survey"
+        if now - first.timestamp > policy["max_age"]:
             return None, "old_survey"
     except (AttributeError, ValueError):
         return None, "bad_survey"
-    return decoded, None
+    return first, None

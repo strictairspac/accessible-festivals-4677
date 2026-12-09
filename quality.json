@@ -115,7 +115,20 @@
         "tests/test_domain.py::WorkflowTests.test_lookup_respects_as_of",
         "tests/test_domain.py::WorkflowTests.test_reject_string_boolean",
         "tests/test_domain.py::WorkflowTests.test_reject_invalid_slope",
-        "tests/test_domain.py::WorkflowTests.test_observed_at_cannot_exceed_received"
+        "tests/test_domain.py::WorkflowTests.test_observed_at_cannot_exceed_received",
+        "tests/test_review.py::SameMinuteEvidenceTests.test_equivalent_units_same_minute_release_normally",
+        "tests/test_review.py::SameMinuteEvidenceTests.test_exact_duplicate_same_minute_is_not_a_conflict",
+        "tests/test_review.py::SameMinuteEvidenceTests.test_divergent_same_minute_goes_to_review",
+        "tests/test_review.py::SameMinuteEvidenceTests.test_unknown_schema_same_minute_stays_unknown",
+        "tests/test_review.py::DispatchOrderTests.test_seeded_gates_conflict_and_sole_entrance_dispatches_first",
+        "tests/test_review.py::DispatchOrderTests.test_sole_entrances_order_by_wheelchairs_then_detour_last",
+        "tests/test_review.py::LateSyncWorkflowTests.test_late_same_minute_reading_is_registered",
+        "tests/test_review.py::LateSyncWorkflowTests.test_retry_does_not_register_twice",
+        "tests/test_review.py::LateSyncWorkflowTests.test_equivalent_reading_in_other_units_is_duplicate",
+        "tests/test_review.py::LateSyncWorkflowTests.test_older_minute_is_rejected",
+        "tests/test_review.py::LateSyncServiceTests.test_late_same_minute_sync_turns_gate_to_review",
+        "tests/test_review.py::LateSyncServiceTests.test_retry_does_not_register_twice",
+        "tests/test_review.py::ReviewListPerformanceTests.test_p95_under_120ms_with_256_aisles_and_8_viewers"
       ]
     }
   ],
@@ -155,6 +168,18 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "同分钟多岗读数未换算量纲判等会把达标展道误转复测",
+      "test": "tests/test_review.py::SameMinuteEvidenceTests.test_equivalent_units_same_minute_release_normally"
+    },
+    {
+      "risk": "断网重试把同一条晚到巡测重复登记",
+      "test": "tests/test_review.py::LateSyncWorkflowTests.test_retry_does_not_register_twice"
+    },
+    {
+      "risk": "复测名单未按唯一入口优先导致领路岗派错入口",
+      "test": "tests/test_review.py::DispatchOrderTests.test_seeded_gates_conflict_and_sole_entrance_dispatches_first"
     }
   ]
 }
