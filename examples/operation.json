@@ -1,0 +1,16 @@
+{
+  "command": "publish_survey",
+  "expected_generation": 1,
+  "payload": {
+    "route_id": "FA-WALK",
+    "revision": 1,
+    "survey": {
+      "schema": 2,
+      "timestamp": 155,
+      "width_mm": 800,
+      "slope_bp": 400,
+      "firmness": "firm"
+    },
+    "captured_by": 161
+  }
+}
